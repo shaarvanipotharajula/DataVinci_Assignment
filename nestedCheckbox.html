@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+   <meta charset="UTF-8">
+   <title>Nested Checkbox</title>
+   <style>
+       body {
+           font-family: Arial, sans-serif;
+           padding: 20px;
+       }
+       .category {
+           margin-top: 10px;
+       }
+       .items {
+           margin-left: 20px;
+       }
+       label {
+           display: block;
+           cursor: pointer;
+       }
+   </style>
+</head>
+<body>
+   <h2>Nested Checkbox</h2>
+
+   <!-- Master Select All -->
+   <label>
+       <input type="checkbox" id="selectAll">
+       Select All
+   </label>
+
+   <!-- Fruits Category -->
+   <div class="category">
+       <label>
+           <input type="checkbox" class="category-checkbox" data-category="fruits">
+           Fruits
+       </label>
+       <div class="items">
+           <label><input type="checkbox" class="fruit"> Apple</label>
+           <label><input type="checkbox" class="fruit"> Banana</label>
+           <label><input type="checkbox" class="fruit"> Orange</label>
+       </div>
+   </div>
+
+   <!-- Vegetables Category -->
+   <div class="category">
+       <label>
+           <input type="checkbox" class="category-checkbox" data-category="vegetables">
+           Vegetables
+       </label>
+       <div class="items">
+           <label><input type="checkbox" class="vegetable"> Carrot</label>
+           <label><input type="checkbox" class="vegetable"> Broccoli</label>
+           <label><input type="checkbox" class="vegetable"> Potato</label>
+       </div>
+   </div>
+
+   <script>
+       const selectAll = document.getElementById("selectAll");
+       const categoryCheckboxes = document.querySelectorAll(".category-checkbox");
+
+       // Mapping categories to children
+       const categoryMap = {
+           fruits: document.querySelectorAll(".fruit"),
+           vegetables: document.querySelectorAll(".vegetable")
+       };
+
+       // --- Handle Select All ---
+       selectAll.addEventListener("change", (e) => {
+           const checked = e.target.checked;
+           categoryCheckboxes.forEach(cat => {
+               cat.checked = checked;
+               cat.indeterminate = false;
+           });
+           Object.values(categoryMap).forEach(items => {
+               items.forEach(cb => cb.checked = checked);
+           });
+       });
+
+       // --- Handle Category Checkbox ---
+       categoryCheckboxes.forEach(cb => {
+           cb.addEventListener("change", (e) => {
+               const cat = e.target.dataset.category;
+               const checked = e.target.checked;
+               categoryMap[cat].forEach(item => item.checked = checked);
+               cb.indeterminate = false; // direct click removes indeterminate
+               updateSelectAll();
+           });
+       });
+
+       // --- Handle Child Checkbox ---
+       Object.entries(categoryMap).forEach(([category, items]) => {
+           items.forEach(item => {
+               item.addEventListener("change", () => {
+                   updateCategory(category, items);
+                   updateSelectAll();
+               });
+           });
+       });
+
+       // --- Update Category State based on children ---
+       function updateCategory(category, items) {
+           const categoryBox = document.querySelector(`.category-checkbox[data-category="${category}"]`);
+           const total = items.length;
+           const checkedCount = [...items].filter(i => i.checked).length;
+
+           if (checkedCount === 0) {
+               categoryBox.checked = false;
+               categoryBox.indeterminate = false;
+           } else if (checkedCount === total) {
+               categoryBox.checked = true;
+               categoryBox.indeterminate = false;
+           } else {
+               categoryBox.checked = false;
+               categoryBox.indeterminate = true;
+           }
+       }
+
+       // --- Update Select All checkbox ---
+       function updateSelectAll() {
+           let allItems = [];
+           Object.values(categoryMap).forEach(arr => allItems.push(...arr));
+           const total = allItems.length;
+           const checkedCount = allItems.filter(i => i.checked).length;
+
+           if (checkedCount === 0) {
+               selectAll.checked = false;
+               selectAll.indeterminate = false;
+           } else if (checkedCount === total) {
+               selectAll.checked = true;
+               selectAll.indeterminate = false;
+           } else {
+               selectAll.checked = false;
+               selectAll.indeterminate = true;
+           }
+       }
+   </script>
+</body>
+</html>
+
